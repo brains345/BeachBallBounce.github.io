@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Game Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.08);
+    --card-radius: 16px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Righteous', cursive;
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, var(--accent), #facc15);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  nav a:hover { color: var(--text); }
+
+  .hero {
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(249,115,22,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 { font-family: 'Righteous', cursive; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.1; margin-bottom: 1rem; }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), #facc15);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p { color: var(--muted); font-size: 1.1rem; max-width: 480px; margin: 0 auto 2rem; line-height: 1.7; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.3);
+    color: var(--accent2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .section { max-width: 1100px; margin: 0 auto; padding: 2rem 2rem 5rem; }
+  .section-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 2rem; }
+  .section-header h2 { font-family: 'Righteous', cursive; font-size: 1.6rem; }
+  .section-header span { font-size: 0.85rem; color: var(--muted); }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+
+  .game-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: rgba(249,115,22,0.4); box-shadow: 0 12px 40px rgba(249,115,22,0.12); }
+  .game-card:hover .play-overlay { opacity: 1; }
+
+  .card-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f2640 50%, #1a3a2a 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thumb-art { font-size: 5rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+  .play-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .play-btn { width: 56px; height: 56px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+
+  .card-body { padding: 1rem 1.25rem 1.25rem; }
+  .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .genre-tag { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(249,115,22,0.15); color: var(--accent2); padding: 3px 10px; border-radius: 999px; }
+  .stars { color: #facc15; font-size: 0.85rem; }
+  .card-title { font-family: 'Righteous', cursive; font-size: 1.15rem; margin-bottom: 0.4rem; line-height: 1.3; }
+  .card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .card-footer { padding: 0.75rem 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .play-count { font-size: 0.78rem; color: var(--muted); }
+  .play-count strong { color: var(--text); }
+  .open-btn { font-size: 0.78rem; font-weight: 600; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 6px 14px; cursor: pointer; transition: background 0.2s; font-family: 'DM Sans', sans-serif; }
+  .open-btn:hover { background: var(--accent2); }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 900px; overflow: hidden; animation: modalIn 0.2s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .modal-title { font-family: 'Righteous', cursive; font-size: 1.3rem; }
+  .modal-close { background: rgba(255,255,255,0.08); border: none; color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .modal-close:hover { background: rgba(255,255,255,0.15); }
+  .modal-game { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+  .modal-game iframe { width: 100%; height: 100%; border: none; display: block; }
+  .modal-info { padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .modal-info p { font-size: 0.9rem; color: var(--muted); flex: 1; min-width: 200px; }
+  .scratch-credit { font-size: 0.78rem; color: var(--muted); text-align: center; padding: 0 1.5rem 1rem; }
+  .scratch-credit a { color: var(--accent2); text-decoration: none; }
+  .scratch-credit a:hover { text-decoration: underline; }
+
+  footer { border-top: 1px solid var(--border); text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; }
+  footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🕹 ArcadeVault</div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Games</a>
+    <a href="#">About</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="badge">🎮 Free to play</div>
+  <h1>Play My<br><em>Scratch Games</em></h1>
+  <p>A collection of hand-crafted games built in Scratch. Click any game and play instantly — no downloads, no installs.</p>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>All Games</h2>
+    <span>1 game available</span>
+  </div>
+
+  <div class="games-grid">
+
+    <!-- Beach Ball Bounce -->
+    <div class="game-card" onclick="openGame('beach-ball')">
+      <div class="card-thumb">
+        <div class="thumb-art">🏖️</div>
+        <div class="play-overlay">
+          <div class="play-btn">▶</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="genre-tag">Arcade</span>
+          <span class="stars">★★★★★</span>
+        </div>
+        <div class="card-title">Beach Ball Bounce</div>
+        <div class="card-desc">Bounce a beach ball and rack up points in this sunny, feel-good arcade game!</div>
+      </div>
+      <div class="card-footer">
+        <span class="play-count"><strong>Scratch</strong> · Free</span>
+        <button class="open-btn" onclick="event.stopPropagation(); openGame('beach-ball')">Play Now</button>
+      </div>
+    </div>
+
+    <!-- ADD MORE GAME CARDS HERE — copy the block above, change emoji/title/desc/id -->
+
+  </div>
+</section>
+
+<footer>
+  <p>Made with ❤️ · Powered by <strong>Scratch</strong></p>
+</footer>
+
+<!-- GAME MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeIfOutside(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Game</div>
+      <button class="modal-close" onclick="closeGame()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-game">
+      <iframe id="game-frame" allowfullscreen allow="autoplay"></iframe>
+    </div>
+    <div class="modal-info">
+      <span class="genre-tag" id="modal-genre">Arcade</span>
+      <p id="modal-desc"></p>
+    </div>
+    <div class="scratch-credit">
+      Powered by <a href="https://scratch.mit.edu" target="_blank" rel="noopener">Scratch</a> —
+      play the <a href="#" id="scratch-link" target="_blank" rel="noopener">original project</a> on Scratch.mit.edu
+    </div>
+  </div>
+</div>
+
+<script>
+  const GAMES = {
+    'beach-ball': {
+      title: 'Beach Ball Bounce',
+      genre: 'Arcade',
+      desc: 'Bounce a beach ball and rack up points in this sunny, feel-good arcade game!',
+      scratchId: '1325245066'
+    }
+    // Add more games:
+    // 'game-id': { title: 'Name', genre: 'Genre', desc: 'Description', scratchId: '000000000' }
+  };
+
+  function openGame(id) {
+    const g = GAMES[id];
+    if (!g) return;
+    document.getElementById('modal-title').textContent = g.title;
+    document.getElementById('modal-genre').textContent = g.genre;
+    document.getElementById('modal-desc').textContent = g.desc;
+    document.getElementById('scratch-link').href = `https://scratch.mit.edu/projects/${g.scratchId}/`;
+    document.getElementById('game-frame').src = `https://scratch.mit.edu/projects/${g.scratchId}/embed?autostart=true`;
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeGame() {
+    document.getElementById('modal').classList.remove('open');
+    document.getElementById('game-frame').src = '';
+    document.body.style.overflow = '';
+  }
+
+  function closeIfOutside(e) {
+    if (e.target === document.getElementById('modal')) closeGame();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGame(); });
+</script>
+</body>
+</html>
